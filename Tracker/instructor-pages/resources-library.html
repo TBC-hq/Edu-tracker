@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduTrack Pro · Resource Library</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #020202; color: #FFFFFF; font-family: 'Inter', sans-serif; min-height: 100vh; background-image: radial-gradient(circle at 10% 20%, rgba(165, 86, 240, 0.08) 0%, transparent 40%), radial-gradient(circle at 90% 80%, rgba(73, 34, 229, 0.1) 0%, transparent 40%); }
+        .app-layout { display: flex; min-height: 100vh; }
+        .sidebar { width: 250px; background: rgba(10, 10, 10, 0.95); backdrop-filter: blur(16px); padding: 20px; border-right: 1px solid rgba(165, 86, 240, 0.15); height: 100vh; position: sticky; top: 0; overflow-y: auto; flex-shrink: 0; transition: all 0.3s ease; }
+        .sidebar.collapsed { margin-left: -250px; }
+        .sidebar-brand { font-size: 20px; font-weight: 700; color: #FFFFFF; margin-bottom: 30px; display: flex; align-items: center; gap: 10px; }
+        .sidebar-brand i { color: #a556f0; font-size: 24px; }
+        .nav-section { color: #a89bc4; font-size: 11px; text-transform: uppercase; margin: 20px 0 10px 0; opacity: 0.6; }
+        .nav-item { display: block; color: #a89bc4; text-decoration: none; padding: 10px 12px; border-radius: 8px; margin: 2px 0; transition: all 0.2s ease; cursor: pointer; font-size: 14px; }
+        .nav-item:hover { background: rgba(165, 86, 240, 0.1); color: #FFFFFF; }
+        .nav-item.active { background: linear-gradient(135deg, rgba(165, 86, 240, 0.2), rgba(73, 34, 229, 0.2)); color: #FFFFFF; border: 1px solid rgba(165, 86, 240, 0.2); }
+        .nav-item i { margin-right: 10px; width: 20px; color: #a556f0; }
+        .main-content { flex: 1; padding: 20px 30px; min-height: 100vh; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 24px; background: rgba(10, 10, 10, 0.85); backdrop-filter: blur(16px); border-radius: 12px; margin-bottom: 25px; border: 1px solid rgba(165, 86, 240, 0.15); }
+        .topbar-left { display: flex; align-items: center; gap: 12px; }
+        .topbar-left span { color: #FFFFFF; font-weight: 600; }
+        .hamburger { background: none; border: none; color: #FFFFFF; font-size: 20px; cursor: pointer; padding: 5px; }
+        .hamburger:hover { color: #a556f0; }
+        .user-badge { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 6px 12px; border-radius: 8px; transition: all 0.2s ease; }
+        .user-badge:hover { background: rgba(165, 86, 240, 0.1); }
+        .user-badge span { color: #FFFFFF; }
+        .status-dot { width: 8px; height: 8px; background: #4caf50; border-radius: 50%; display: inline-block; box-shadow: 0 0 10px rgba(76, 175, 80, 0.4); }
+        .user-avatar { width: 32px; height: 32px; background: linear-gradient(135deg, #a556f0, #4922e5); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: #FFFFFF; }
+        .card { background: rgba(10, 10, 10, 0.85); backdrop-filter: blur(16px); padding: 24px; border-radius: 12px; border: 1px solid rgba(165, 86, 240, 0.15); margin-bottom: 20px; }
+        .card h3 { color: #FFFFFF; font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+        .card h3 i { color: #a556f0; margin-right: 8px; }
+        .text-muted { color: #a89bc4; }
+        .resource-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; margin-top: 15px; }
+        .resource-card { background: rgba(6, 18, 34, 0.6); border: 1px solid rgba(165, 86, 240, 0.15); border-radius: 12px; padding: 18px; transition: all 0.3s ease; cursor: pointer; }
+        .resource-card:hover { border-color: #a556f0; transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+        .resource-card .icon { font-size: 28px; color: #a556f0; margin-bottom: 10px; }
+        .resource-card h4 { color: #FFFFFF; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+        .resource-card p { color: #a89bc4; font-size: 13px; line-height: 1.5; margin-bottom: 10px; }
+        .resource-card .meta { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid rgba(165, 86, 240, 0.08); font-size: 12px; color: #a89bc4; }
+        .resource-card .meta .tag { background: rgba(165, 86, 240, 0.2); color: #a556f0; padding: 2px 10px; border-radius: 12px; font-size: 10px; font-weight: 600; text-transform: uppercase; }
+        .resource-card .download-btn { padding: 5px 14px; background: linear-gradient(135deg, #a556f0, #4922e5); color: #FFFFFF; border: none; border-radius: 6px; font-size: 12px; cursor: pointer; transition: all 0.2s ease; }
+        .resource-card .download-btn:hover { transform: scale(0.95); }
+        .search-bar { display: flex; gap: 12px; margin-bottom: 18px; }
+        .search-bar input { flex: 1; padding: 10px 16px; background: rgba(6, 18, 34, 0.6); border: 1px solid rgba(165, 86, 240, 0.15); border-radius: 10px; color: #FFFFFF; font-size: 14px; outline: none; font-family: 'Inter', sans-serif; }
+        .search-bar input:focus { border-color: #a556f0; }
+        .search-bar input::placeholder { color: #a89bc4; }
+        .btn-search { padding: 10px 20px; background: linear-gradient(135deg, #a556f0, #4922e5); color: #FFFFFF; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+        .btn-search:hover { transform: scale(0.95); }
+        .filter-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+        .filter-tab { padding: 6px 16px; background: rgba(6, 18, 34, 0.6); border: 1px solid rgba(165, 86, 240, 0.15); color: #a89bc4; border-radius: 20px; font-size: 13px; cursor: pointer; transition: all 0.2s ease; }
+        .filter-tab:hover { border-color: #a556f0; color: #FFFFFF; }
+        .filter-tab.active { background: linear-gradient(135deg, rgba(165, 86, 240, 0.2), rgba(73, 34, 229, 0.2)); border-color: #a556f0; color: #FFFFFF; }
+        .empty-state { text-align: center; padding: 40px 20px; color: #a89bc4; grid-column: 1 / -1; }
+        .empty-state i { font-size: 40px; color: rgba(165, 86, 240, 0.3); margin-bottom: 12px; display: block; }
+        @media (max-width: 768px) { .sidebar { width: 200px; padding: 15px; } .sidebar.collapsed { margin-left: -200px; } .main-content { padding: 15px; } .resource-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 480px) { .sidebar { width: 60px; padding: 10px; } .sidebar.collapsed { margin-left: -60px; } .sidebar-brand span { display: none; } .nav-section { display: none; } .nav-item span { display: none; } .nav-item i { margin-right: 0; font-size: 18px; } .topbar { padding: 10px 15px; flex-wrap: wrap; gap: 10px; } .main-content { padding: 10px; } .search-bar { flex-direction: column; } }
+    </style>
+</head>
+<body>
+    <div class="app-layout">
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-brand"><i class="fas fa-chalkboard-teacher"></i> <span>EduTrack</span></div>
+            <div class="nav-section">Main</div>
+            <a class="nav-item" href="instructor-dashboard.html"><i class="fas fa-home"></i> <span>Dashboard</span></a>
+            <a class="nav-item" href="instructor-session.html"><i class="fas fa-calendar-alt"></i> <span>Sessions</span></a>
+            <a class="nav-item" href="instructor-student.html"><i class="fas fa-users"></i> <span>Students</span></a>
+            <div class="nav-section">Tools</div>
+            <a class="nav-item active" href="resources-library.html"><i class="fas fa-book"></i> <span>Library</span></a>
+            <a class="nav-item" href="instructor-chat.html"><i class="fas fa-comment-dots"></i> <span>Chat</span></a>
+            <a class="nav-item" href="instructor-analysis.html"><i class="fas fa-chart-line"></i> <span>Analytics</span></a>
+            <div class="nav-section">Account</div>
+            <a class="nav-item" href="instructor-settings.html"><i class="fas fa-cog"></i> <span>Settings</span></a>
+            <a class="nav-item" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a>
+        </nav>
+
+        <div class="main-content">
+            <div class="topbar">
+                <div class="topbar-left">
+                    <button class="hamburger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                    <span>Resource Library</span>
+                </div>
+                <div class="user-badge" onclick="window.location.href='instructor-settings.html'">
+                    <span class="status-dot"></span>
+                    <span id="userName">Instructor</span>
+                    <div class="user-avatar" id="userAvatar">I</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-book"></i> Learning Resources</h3>
+                
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search for resources..." onkeyup="filterResources()">
+                    <button class="btn-search" onclick="filterResources()"><i class="fas fa-search"></i> Search</button>
+                </div>
+
+                <div class="filter-tabs">
+                    <button class="filter-tab active" data-filter="all" onclick="setFilter('all')">All</button>
+                    <button class="filter-tab" data-filter="pdf" onclick="setFilter('pdf')">PDF</button>
+                    <button class="filter-tab" data-filter="video" onclick="setFilter('video')">Video</button>
+                    <button class="filter-tab" data-filter="link" onclick="setFilter('link')">Links</button>
+                    <button class="filter-tab" data-filter="document" onclick="setFilter('document')">Documents</button>
+                </div>
+
+                <div class="resource-grid" id="resourceGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const user = localStorage.getItem('current_user');
+            if (!user) { window.location.href = '../login.html'; return; }
+            try {
+                const data = JSON.parse(user);
+                if (data.role !== 'instructor') { window.location.href = '../login.html'; return; }
+                document.addEventListener('DOMContentLoaded', function() {
+                    const nameEl = document.getElementById('userName');
+                    const avatarEl = document.getElementById('userAvatar');
+                    if (nameEl) nameEl.textContent = data.name || 'Instructor';
+                    if (avatarEl) avatarEl.textContent = (data.name || 'I')[0].toUpperCase();
+                });
+            } catch(e) { window.location.href = '../login.html'; }
+        })();
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('current_user');
+            window.location.href = '../login.html';
+        }
+
+        const resources = [
+            { id: 1, title: 'Introduction to Data Structures', description: 'Comprehensive guide covering arrays, linked lists, stacks, and queues.', type: 'pdf', icon: 'fa-file-pdf', size: '2.4 MB', date: '2026-07-10' },
+            { id: 2, title: 'JavaScript Fundamentals Video Series', description: 'Complete video playlist covering closures, promises, async/await.', type: 'video', icon: 'fa-video', size: '45 min', date: '2026-07-12' },
+            { id: 3, title: 'CSS Flexbox & Grid Cheat Sheet', description: 'Quick reference guide for Flexbox and CSS Grid layouts.', type: 'pdf', icon: 'fa-file-pdf', size: '1.1 MB', date: '2026-07-08' },
+            { id: 4, title: 'Git & GitHub Workshop Recording', description: 'Recorded workshop covering version control basics and branching.', type: 'video', icon: 'fa-video', size: '1.2 hours', date: '2026-07-05' },
+            { id: 5, title: 'React.js Documentation', description: 'Curated list of official documentation and best practices.', type: 'link', icon: 'fa-link', size: 'External', date: '2026-07-14' },
+            { id: 6, title: 'Database Design Principles', description: 'PDF guide covering normalization and SQL optimization.', type: 'document', icon: 'fa-file-alt', size: '3.8 MB', date: '2026-07-09' }
+        ];
+
+        let currentFilter = 'all';
+        let searchQuery = '';
+
+        function renderResources() {
+            const grid = document.getElementById('resourceGrid');
+            let filtered = resources;
+            if (currentFilter !== 'all') { filtered = filtered.filter(r => r.type === currentFilter); }
+            if (searchQuery.trim()) {
+                const q = searchQuery.toLowerCase().trim();
+                filtered = filtered.filter(r => r.title.toLowerCase().includes(q) || r.description.toLowerCase().includes(q));
+            }
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="empty-state"><i class="fas fa-search"></i><p>No resources found</p><p style="font-size:13px;margin-top:4px;">Try adjusting your search or filter.</p></div>`;
+                return;
+            }
+            grid.innerHTML = filtered.map(r => `
+                <div class="resource-card" onclick="downloadResource('${r.id}')">
+                    <div class="icon"><i class="fas ${r.icon}"></i></div>
+                    <h4>${r.title}</h4>
+                    <p>${r.description}</p>
+                    <div class="meta">
+                        <span><i class="fas fa-calendar-alt"></i> ${r.date}</span>
+                        <span class="tag">${r.type}</span>
+                    </div>
+                    <div class="meta" style="border-top:none;padding-top:6px;">
+                        <span><i class="fas fa-database"></i> ${r.size}</span>
+                        <button class="download-btn" onclick="event.stopPropagation(); downloadResource('${r.id}')"><i class="fas fa-download"></i> Download</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-tab').forEach(t => t.classList.toggle('active', t.dataset.filter === filter));
+            renderResources();
+        }
+
+        function filterResources() {
+            searchQuery = document.getElementById('searchInput').value;
+            renderResources();
+        }
+
+        function downloadResource(id) {
+            const r = resources.find(x => x.id === id);
+            if (r) alert(`📥 Downloading: ${r.title}`);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                const user = JSON.parse(localStorage.getItem('current_user'));
+                if (user && user.name) {
+                    document.getElementById('userName').textContent = user.name;
+                    document.getElementById('userAvatar').textContent = user.name[0].toUpperCase();
+                }
+            } catch(e) {}
+            renderResources();
+        });
+    </script>
+</body>
+</html>
