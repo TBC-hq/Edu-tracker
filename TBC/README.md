@@ -58,10 +58,10 @@ edu-tracker/
     └── Local_Setup_Guide.pdf
 ```
 
-## 🚀 Quick Start
+## Quick Start
 
 ```bash
-# 1. Backend
+# Backend
 cd backend
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
@@ -70,7 +70,7 @@ python manage.py migrate
 python manage.py createsuperuser # optional, for /admin/
 python manage.py runserver
 
-# 2. Frontend (in a second terminal, from the frontend/ folder)
+# Frontend (in a second terminal, from the frontend/ folder)
 python -m http.server 5500
 ```
 
@@ -80,7 +80,7 @@ backend API runs at **http://127.0.0.1:8000/api/**.
 Full details, including CORS configuration and common errors, are in
 [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md).
 
-## 🔑 How sign-up codes work
+## How sign-up codes work
 
 - Register an **Institution** first → the backend generates a unique
   `institution_code` (e.g. `INST-7K2M9P`).
@@ -91,16 +91,11 @@ Full details, including CORS configuration and common errors, are in
 Both codes are visible via the Django admin site at `/admin/` (or via
 the API) after the parent account is created.
 
-## 📚 Documentation
+## Documentation
 
-- [`docs/ENGINEERING.md`](docs/ENGINEERING.md) — architecture, every
+- [`docs/ENGINEERING.md`](ENGINEERING.md) — architecture, every
   model/endpoint explained, and how to extend the project.
-- [`docs/SIMPLE_GUIDE.md`](docs/SIMPLE_GUIDE.md) — a plain-language
-  walkthrough of what this project does and how the pieces fit together.
-- [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) — exact, copy-pasteable
-  steps to run everything on your own computer.
 
 ## 📄 License
 
-This project was built as a learning/demo project. Add your preferred
-license here before publishing.
+This is the final frontend and backend project for the edu-tracker, the TBC team should initialize the license so as to include it before launching it on vercel.
