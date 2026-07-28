@@ -1,4 +1,4 @@
-# EduTrack Pro
+# EduTrack
 
 A student performance tracking platform with three connected dashboards
 — **Institution**, **Instructor**, and **Student** — built on a Django
