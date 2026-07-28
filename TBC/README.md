@@ -78,7 +78,7 @@ Then open **http://127.0.0.1:5500/index.html** in your browser. The
 backend API runs at **http://127.0.0.1:8000/api/**.
 
 Full details, including CORS configuration and common errors, are in
-[`docs/USER_GUIDE.md`](docs/USER_GUIDE.md).
+[`docs/USER_GUIDE.md`](USER_GUIDE.md) and the user_guide.md will be shared online soon. Though it is already available, it will soon be integrated into the full project for guiding.
 
 ## How sign-up codes work
 
