@@ -17,7 +17,6 @@ DEBUG = False
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "0.0.0.0"]
 
 
-
 # INSTALLED APPS
 
 INSTALLED_APPS = [
@@ -27,12 +26,10 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-
     # Third-party apps we added
-    "rest_framework",              # turns Django into a JSON API framework
-    "rest_framework_simplejwt",    # token-based login for the API
-    "corsheaders",                 # allows the separate frontend to call this API
-
+    "rest_framework",  # turns Django into a JSON API framework
+    "rest_framework_simplejwt",  # token-based login for the API
+    "corsheaders",  # allows the separate frontend to call this API
     # TBC app
     "tracker",
 ]
@@ -72,7 +69,6 @@ TEMPLATES = [
 WSGI_APPLICATION = "edu_tracker.wsgi.application"
 
 
-
 # DATABASE
 
 # SQLite is a single file on disk - zero setup, perfect while building
@@ -85,16 +81,16 @@ DATABASES = {
 }
 
 
-
 # PASSWORD VALIDATION (Django defaults - keep these, they are good practice)
 
 AUTH_PASSWORD_VALIDATORS = [
-    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"
+    },
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
-
 
 
 # INTERNATIONALISATION (Django defaults)
@@ -103,7 +99,6 @@ LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
-
 
 
 # STATIC & MEDIA FILES
@@ -118,11 +113,9 @@ MEDIA_ROOT = BASE_DIR / "media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
-
 # OUR CUSTOM USER MODEL
 
 AUTH_USER_MODEL = "tracker.User"
-
 
 
 # DJANGO REST FRAMEWORK SETTINGS
@@ -134,11 +127,8 @@ REST_FRAMEWORK = {
     ),
     # Unless a view says otherwise, you must be logged in to use the API.
     # (Registration/login views override this with AllowAny - see views.py)
-    "DEFAULT_PERMISSION_CLASSES": (
-        "rest_framework.permissions.IsAuthenticated",
-    ),
+    "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
 }
-
 
 
 # SIMPLE JWT SETTINGS (token login)
@@ -149,7 +139,6 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(hours=1),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
 }
-
 
 
 # Because the frontend (served by e.g. `python -m http.server 5500` or a

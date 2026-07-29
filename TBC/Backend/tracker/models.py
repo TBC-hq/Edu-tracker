@@ -1,16 +1,3 @@
-# tracker/models.py
-#
-# This file describes every "table" our database will have.
-# In Django, one Python class = one database table.
-# Each class attribute (e.g. name = models.CharField(...)) = one column.
-#
-# IMPORTANT - THIS FILE WAS DESIGNED BY READING THE ACTUAL FRONTEND FILES
-# (app.js, institution.js, instructor.js, student.js, login.html, sign-up.html,
-# resources-library.html, instructor-*.html). Every model below exists
-# because something on screen needs it. Where the frontend currently
-# fakes data with a hard-coded JavaScript array, we build a real table
-# so the junior developer can replace the fake array with a fetch() call.
-
 import random
 import string
 
@@ -40,34 +27,16 @@ def generate_class_code():
     return generate_code("CLASS")
 
 
-# ---------------------------------------------------------------------------
-# 1. USER MODEL
-# ---------------------------------------------------------------------------
-# Django already ships a User model (password hashing, login, etc.).
-# We EXTEND it (instead of building login/security from scratch) and add
-# only the 2 things the frontend actually needs on every account:
-# "role" (so the backend/frontend knows which dashboard to show) and
-# "name" (the sign-up form only ever asks for ONE full name field, e.g.
-# "Adebayo Oluwafemi" - not separate first/last name boxes - so we give
-# the database ONE field to match, instead of forcing the frontend to
-# split a name it never split in the first place).
+# USER MODEL
 class User(AbstractUser):
     class Role(models.TextChoices):
-        GENERAL = "GENERAL", "General Admin"       # the platform owner / super-admin
+        GENERAL = "GENERAL", "General Admin"  # the platform owner / super-admin
         INSTITUTION = "INSTITUTION", "Institution"
         INSTRUCTOR = "INSTRUCTOR", "Instructor"
         STUDENT = "STUDENT", "Student"
 
     role = models.CharField(max_length=20, choices=Role.choices)
     name = models.CharField(max_length=150)
-
-    # NOTE ON LOGIN: the login/sign-up pages only ask for EMAIL, never a
-    # separate "username". Django's built-in User still HAS a "username"
-    # column (we keep it, and registration quietly sets username = email
-    # so the column is always filled), but we tell Django to actually
-    # LOG PEOPLE IN with their email instead, using USERNAME_FIELD below.
-    # This means login.html's email box maps directly onto real Django
-    # authentication - no extra translation layer needed.
     email = models.EmailField(unique=True)
 
     USERNAME_FIELD = "email"
@@ -77,25 +46,29 @@ class User(AbstractUser):
         return f"{self.name} ({self.role})"
 
 
-# ---------------------------------------------------------------------------
-# 2. INSTITUTION PROFILE
-# ---------------------------------------------------------------------------
+# INSTITUTION PROFILE
 # Matches the "institution" fields collected on sign-up.html:
 # institution name, institution type, country, the signer's position,
 # and an optional starting department.
 class Institution(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="institution_profile")
+    user = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name="institution_profile"
+    )
     institution_name = models.CharField(max_length=255)
-    institution_type = models.CharField(max_length=100, blank=True)  # e.g. "University", "College"
+    institution_type = models.CharField(
+        max_length=100, blank=True
+    )  # e.g. "University", "College"
     country = models.CharField(max_length=100, blank=True)
-    position = models.CharField(max_length=100, blank=True)          # e.g. "Dean", "HOD"
+    position = models.CharField(max_length=100, blank=True)  # e.g. "Dean", "HOD"
 
     # This is the code an INSTRUCTOR types into "Institution Authentication
     # Code" on sign-up.html. It is generated automatically so every
     # institution gets its OWN unique code (the current frontend used one
-    # hard-coded code "INST-2026-UNILAG" for every institution - we
-    # replace that with a real, unique code per institution).
-    institution_code = models.CharField(max_length=20, unique=True, default=generate_institution_code)
+    # hard-coded code "INST-2026-UNILAG" for every institution - it is
+    # replaced with a real, unique code per institution).
+    institution_code = models.CharField(
+        max_length=20, unique=True, default=generate_institution_code
+    )
 
     is_verified = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -104,14 +77,8 @@ class Institution(models.Model):
         return self.institution_name
 
 
-# ---------------------------------------------------------------------------
-# 3. INSTITUTION SETTINGS (departments / courses / levels / types)
-# ---------------------------------------------------------------------------
-# On the Institution dashboard, an admin can add/remove "chips" in 4
-# separate lists: Departments, Courses, Levels, Types. All 4 lists work
-# EXACTLY the same way (type text, click add, click x to remove), so
-# instead of 4 near-identical tables we use ONE table with a "category"
-# column. This is less code to write, test, and maintain.
+#
+# INSTITUTION SETTINGS (departments / courses / levels / types)
 class InstitutionListItem(models.Model):
     class Category(models.TextChoices):
         DEPARTMENT = "DEPARTMENT", "Department"
@@ -119,7 +86,9 @@ class InstitutionListItem(models.Model):
         LEVEL = "LEVEL", "Level"
         TYPE = "TYPE", "Type"
 
-    institution = models.ForeignKey(Institution, on_delete=models.CASCADE, related_name="list_items")
+    institution = models.ForeignKey(
+        Institution, on_delete=models.CASCADE, related_name="list_items"
+    )
     category = models.CharField(max_length=20, choices=Category.choices)
     value = models.CharField(max_length=150)
 
@@ -132,18 +101,22 @@ class InstitutionListItem(models.Model):
         return f"{self.institution.institution_name} - {self.category}: {self.value}"
 
 
-# ---------------------------------------------------------------------------
-# 4. INSTRUCTOR PROFILE
-# ---------------------------------------------------------------------------
+# INSTRUCTOR PROFILE
 class Instructor(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="instructor_profile")
-    institution = models.ForeignKey(Institution, on_delete=models.CASCADE, related_name="instructors")
+    user = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name="instructor_profile"
+    )
+    institution = models.ForeignKey(
+        Institution, on_delete=models.CASCADE, related_name="instructors"
+    )
 
     # This is the code a STUDENT types into "Instructor Authentication
     # Code" on sign-up.html - it identifies which instructor/class the
     # student is joining (this replaces the old shared code
     # "PROF-JOHNSON-2026" that every student used to share).
-    class_code = models.CharField(max_length=20, unique=True, default=generate_class_code)
+    class_code = models.CharField(
+        max_length=20, unique=True, default=generate_class_code
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -151,27 +124,33 @@ class Instructor(models.Model):
         return f"{self.user.name} - {self.institution.institution_name}"
 
 
-# ---------------------------------------------------------------------------
-# 5. STUDENT PROFILE
-# ---------------------------------------------------------------------------
+#
+# STUDENT PROFILE
+#
 class Student(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="student_profile")
-    institution = models.ForeignKey(Institution, on_delete=models.CASCADE, related_name="students")
-    instructor = models.ForeignKey(Instructor, on_delete=models.CASCADE, related_name="students")
+    user = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name="student_profile"
+    )
+    institution = models.ForeignKey(
+        Institution, on_delete=models.CASCADE, related_name="students"
+    )
+    instructor = models.ForeignKey(
+        Instructor, on_delete=models.CASCADE, related_name="students"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return f"{self.user.name} - {self.instructor.user.name}'s class"
 
 
-# ---------------------------------------------------------------------------
-# 6. SESSION + SUBTOPIC
-# ---------------------------------------------------------------------------
+# SESSION + SUBTOPIC
 # On instructor-session.html, an instructor picks a DATE and adds a list
 # of "subtopics" (a name + an optional resource link) then "publishes"
 # it. Students then see that list on their side and rate themselves.
 class Session(models.Model):
-    instructor = models.ForeignKey(Instructor, on_delete=models.CASCADE, related_name="sessions")
+    instructor = models.ForeignKey(
+        Instructor, on_delete=models.CASCADE, related_name="sessions"
+    )
     date = models.DateField()
     is_published = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -188,7 +167,9 @@ class Session(models.Model):
 
 
 class Subtopic(models.Model):
-    session = models.ForeignKey(Session, on_delete=models.CASCADE, related_name="subtopics")
+    session = models.ForeignKey(
+        Session, on_delete=models.CASCADE, related_name="subtopics"
+    )
     name = models.CharField(max_length=255)
     resource_link = models.URLField(blank=True)
 
@@ -196,9 +177,7 @@ class Subtopic(models.Model):
         return self.name
 
 
-# ---------------------------------------------------------------------------
-# 7. PROGRESS (a student's self-rating for one subtopic)
-# ---------------------------------------------------------------------------
+# PROGRESS (a student's self-rating for one subtopic)
 # On student.js, a student picks one of 3 ratings for each subtopic:
 # "high" / "moderate" / "weak". This is a SELF-assessment, not an
 # instructor-given score - that is why it lives in its own simple table
@@ -209,8 +188,12 @@ class Progress(models.Model):
         MODERATE = "MODERATE", "Moderate"
         WEAK = "WEAK", "Needs Work"
 
-    subtopic = models.ForeignKey(Subtopic, on_delete=models.CASCADE, related_name="progress_entries")
-    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="progress_entries")
+    subtopic = models.ForeignKey(
+        Subtopic, on_delete=models.CASCADE, related_name="progress_entries"
+    )
+    student = models.ForeignKey(
+        Student, on_delete=models.CASCADE, related_name="progress_entries"
+    )
     rating = models.CharField(max_length=20, choices=Rating.choices)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -223,16 +206,18 @@ class Progress(models.Model):
         return f"{self.student.user.name} - {self.subtopic.name}: {self.rating}"
 
 
-# ---------------------------------------------------------------------------
-# 8. CHAT MESSAGE
-# ---------------------------------------------------------------------------
+# CHAT MESSAGE
 # instructor-chat.html shows one shared chat feed for an instructor and
 # all of their students - like a single class group chat. We identify
 # "which chat" a message belongs to using the instructor (every
 # instructor has exactly one class-wide chat room).
 class ChatMessage(models.Model):
-    instructor = models.ForeignKey(Instructor, on_delete=models.CASCADE, related_name="chat_messages")
-    sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name="sent_messages")
+    instructor = models.ForeignKey(
+        Instructor, on_delete=models.CASCADE, related_name="chat_messages"
+    )
+    sender = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="sent_messages"
+    )
     content = models.TextField()
     sent_at = models.DateTimeField(auto_now_add=True)
 
@@ -243,9 +228,7 @@ class ChatMessage(models.Model):
         return f"{self.sender.name}: {self.content[:30]}"
 
 
-# ---------------------------------------------------------------------------
-# 9. RESOURCE (resources-library.html)
-# ---------------------------------------------------------------------------
+# RESOURCE (resources-library.html)
 class Resource(models.Model):
     class ResourceType(models.TextChoices):
         PDF = "PDF", "PDF"
@@ -253,7 +236,9 @@ class Resource(models.Model):
         LINK = "LINK", "Link"
         DOCUMENT = "DOCUMENT", "Document"
 
-    instructor = models.ForeignKey(Instructor, on_delete=models.CASCADE, related_name="resources")
+    instructor = models.ForeignKey(
+        Instructor, on_delete=models.CASCADE, related_name="resources"
+    )
     title = models.CharField(max_length=255)
     description = models.TextField(blank=True)
     resource_type = models.CharField(max_length=20, choices=ResourceType.choices)
