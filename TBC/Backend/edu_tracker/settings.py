@@ -1,44 +1,25 @@
-# edu_tracker/settings.py
-#
-# This is the CONTROL PANEL of the whole backend: which apps are turned
-# on, which database to use, security rules, etc.
-# This file replaces the default settings.py that `django-admin
-# startproject` generated for you - the sections that are 100% Django
-# defaults are kept as-is; the sections we changed/added are clearly
-# marked and explained.
-
 from pathlib import Path
 from datetime import timedelta
 
-# BASE_DIR points to the top-level project folder (the one with manage.py).
-# We use it below to safely build file paths that work on any computer.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# --------------------------------------------------------------------------
 # SECURITY
-# --------------------------------------------------------------------------
-# SECRET_KEY is used internally by Django (e.g. to sign session cookies).
-# KEEP THIS PRIVATE. django-admin startproject already generated a random
-# one for you in your real settings.py - do NOT replace it with this
-# placeholder. This file only shows WHERE it belongs.
-SECRET_KEY = "django-insecure-REPLACE-WITH-YOUR-OWN-GENERATED-KEY"
+
+# The TBC django security key should be added or if on any local host, it would be generated automatically from 'python manage.py'
+
+SECRET_KEY = "I urge the team to reeplace this with the django geenrated security key"
 
 # DEBUG=True shows detailed error pages - great for development,
-# DANGEROUS in production (it can leak code/secrets). Turn this to
-# False before the project ever goes live.
-DEBUG = True
+# It is recomended to be set to False.
 
-# Which domain names are allowed to serve this backend.
-# These cover every common way of reaching your own machine
-# (localhost, 127.0.0.1, and the catch-all 0.0.0.0) so you never need
-# to edit this for local development. Add your real domain here later
-# when you deploy this somewhere.
+DEBUG = False
+
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "0.0.0.0"]
 
 
-# --------------------------------------------------------------------------
+
 # INSTALLED APPS
-# --------------------------------------------------------------------------
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -47,23 +28,18 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
 
-    # ---- Third-party apps we added -------------------------------------
+    # Third-party apps we added
     "rest_framework",              # turns Django into a JSON API framework
     "rest_framework_simplejwt",    # token-based login for the API
     "corsheaders",                 # allows the separate frontend to call this API
 
-    # ---- Our own app ----------------------------------------------------
+    # TBC app
     "tracker",
 ]
 
 
-# --------------------------------------------------------------------------
 # MIDDLEWARE
-# --------------------------------------------------------------------------
-# Middleware runs on EVERY request, in order, before it reaches a view.
-# We only added "corsheaders.middleware.CorsMiddleware" - it MUST sit
-# near the top of the list (Django's own docs require this) so it can
-# add its "you're allowed to call this API" headers before anything else runs.
+
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
@@ -96,12 +72,11 @@ TEMPLATES = [
 WSGI_APPLICATION = "edu_tracker.wsgi.application"
 
 
-# --------------------------------------------------------------------------
+
 # DATABASE
-# --------------------------------------------------------------------------
+
 # SQLite is a single file on disk - zero setup, perfect while building
 # and testing this project. To move to PostgreSQL later, only THIS
-# dictionary needs to change (nothing in models.py or views.py changes).
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
@@ -110,9 +85,9 @@ DATABASES = {
 }
 
 
-# --------------------------------------------------------------------------
+
 # PASSWORD VALIDATION (Django defaults - keep these, they are good practice)
-# --------------------------------------------------------------------------
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
@@ -121,18 +96,18 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
-# --------------------------------------------------------------------------
+
 # INTERNATIONALISATION (Django defaults)
-# --------------------------------------------------------------------------
+
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
 
 
-# --------------------------------------------------------------------------
+
 # STATIC & MEDIA FILES
-# --------------------------------------------------------------------------
+
 STATIC_URL = "static/"
 
 # MEDIA files are things USERS upload, like profile pictures.
@@ -143,19 +118,15 @@ MEDIA_ROOT = BASE_DIR / "media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
-# --------------------------------------------------------------------------
+
 # OUR CUSTOM USER MODEL
-# --------------------------------------------------------------------------
-# Tells Django "don't use your built-in User model, use ours instead"
-# (the one with the extra "role" field, defined in tracker/models.py).
-# This line MUST be added before the FIRST migration is ever run,
-# otherwise Django will complain - see the setup-order note in the PDF guide.
+
 AUTH_USER_MODEL = "tracker.User"
 
 
-# --------------------------------------------------------------------------
+
 # DJANGO REST FRAMEWORK SETTINGS
-# --------------------------------------------------------------------------
+
 REST_FRAMEWORK = {
     # Every request must prove who it is using a JWT token by default.
     "DEFAULT_AUTHENTICATION_CLASSES": (
@@ -166,18 +137,12 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": (
         "rest_framework.permissions.IsAuthenticated",
     ),
-    # We deliberately do NOT turn on pagination. Every list this project
-    # returns (a class's students, one instructor's sessions, a chat's
-    # messages...) is naturally small, so every list endpoint below
-    # simply returns a plain JSON array like [ {...}, {...} ]. This
-    # keeps the frontend code simple: no need to dig into a
-    # {"results": [...]} wrapper every time a list is fetched.
 }
 
 
-# --------------------------------------------------------------------------
+
 # SIMPLE JWT SETTINGS (token login)
-# --------------------------------------------------------------------------
+
 SIMPLE_JWT = {
     # How long a login stays valid before the frontend must silently
     # refresh it using the "refresh" token.
@@ -186,9 +151,7 @@ SIMPLE_JWT = {
 }
 
 
-# --------------------------------------------------------------------------
-# CORS SETTINGS (letting the separate frontend talk to this API)
-# --------------------------------------------------------------------------
+
 # Because the frontend (served by e.g. `python -m http.server 5500` or a
 # "Live Server" extension) runs on a DIFFERENT address/port than this
 # backend (http://127.0.0.1:8000), the browser blocks every fetch()
