@@ -1,10 +1,3 @@
-# tracker/views.py
-#
-# A "view" is the code that runs when the frontend calls one of our
-# API addresses. Each view below is grouped under a comment banner
-# that names the exact frontend page/file it powers, so the junior
-# developer can find "which Python code answers this button" quickly.
-
 from datetime import date
 
 from django.http import JsonResponse
@@ -16,13 +9,28 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .models import (
-    User, Institution, InstitutionListItem, Instructor, Student,
-    Session, Subtopic, Progress, ChatMessage, Resource,
+    User,
+    Institution,
+    InstitutionListItem,
+    Instructor,
+    Student,
+    Session,
+    Subtopic,
+    Progress,
+    ChatMessage,
+    Resource,
 )
 from .serializers import (
-    RegisterSerializer, MeSerializer, InstitutionSerializer, InstructorSerializer,
-    StudentSerializer, InstitutionListItemSerializer, SessionSerializer,
-    ProgressSerializer, ChatMessageSerializer, ResourceSerializer,
+    RegisterSerializer,
+    MeSerializer,
+    InstitutionSerializer,
+    InstructorSerializer,
+    StudentSerializer,
+    InstitutionListItemSerializer,
+    SessionSerializer,
+    ProgressSerializer,
+    ChatMessageSerializer,
+    ResourceSerializer,
 )
 from .permissions import IsGeneralAdmin, IsInstitution, IsInstructor, IsStudent
 
@@ -39,31 +47,32 @@ def health_check(request):
     remaining problem is in the frontend/browser (see docs/USER_GUIDE.md).
     """
     try:
-        # A real query against the database - if migrations were never
-        # run (or db.sqlite3 is missing/corrupted), this line raises an
-        # exception instead of silently returning zero.
         user_counts = {
             "institutions": User.objects.filter(role="INSTITUTION").count(),
             "instructors": User.objects.filter(role="INSTRUCTOR").count(),
             "students": User.objects.filter(role="STUDENT").count(),
         }
-        return JsonResponse({
-            "status": "ok",
-            "database_ok": True,
-            "registered_accounts": user_counts,
-        })
+        return JsonResponse(
+            {
+                "status": "ok",
+                "database_ok": True,
+                "registered_accounts": user_counts,
+            }
+        )
     except Exception as exc:
-        return JsonResponse({
-            "status": "error",
-            "database_ok": False,
-            "error": str(exc),
-            "fix": "Run 'python manage.py migrate' inside the backend/ folder, then try this page again.",
-        }, status=500)
+        return JsonResponse(
+            {
+                "status": "error",
+                "database_ok": False,
+                "error": str(exc),
+                "fix": "Run 'python manage.py migrate' inside the backend/ folder, then try this page again.",
+            },
+            status=500,
+        )
 
 
-# ===========================================================================
 # AUTH  (login.html, sign-up.html)
-# ===========================================================================
+
 
 class RegisterView(generics.CreateAPIView):
     """
@@ -72,6 +81,7 @@ class RegisterView(generics.CreateAPIView):
     Powers the single sign-up.html form (all 3 role tabs post here).
     Not logged in yet at this point, so AllowAny.
     """
+
     serializer_class = RegisterSerializer
     permission_classes = [permissions.AllowAny]
 
@@ -104,6 +114,7 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
 
 class LoginView(TokenObtainPairView):
     """POST /api/auth/login/  Body: { email, password } -> tokens + role + name."""
+
     serializer_class = CustomTokenObtainPairSerializer
 
 
@@ -112,6 +123,7 @@ class MeView(APIView):
     GET   /api/auth/me/   - "who is currently logged in?"
     PATCH /api/auth/me/   - update my own name/email (instructor-settings.html "Save Profile")
     """
+
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
@@ -130,6 +142,7 @@ class ChangePasswordView(APIView):
     Body: { current_password, new_password }
     Powers instructor-settings.html's "Update Password" button.
     """
+
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request):
@@ -137,9 +150,12 @@ class ChangePasswordView(APIView):
         new_password = request.data.get("new_password", "")
 
         if not request.user.check_password(current_password):
-            return Response({"current_password": "Current password is incorrect."}, status=400)
+            return Response(
+                {"current_password": "Current password is incorrect."}, status=400
+            )
 
         from django.contrib.auth.password_validation import validate_password
+
         try:
             validate_password(new_password, user=request.user)
         except Exception as exc:
@@ -150,9 +166,8 @@ class ChangePasswordView(APIView):
         return Response({"message": "Password updated successfully."})
 
 
-# ===========================================================================
 # INSTITUTION DASHBOARD  (institution.js)
-# ===========================================================================
+
 
 class InstitutionListItemViewSet(viewsets.ModelViewSet):
     """
@@ -162,6 +177,7 @@ class InstitutionListItemViewSet(viewsets.ModelViewSet):
     and their matching add.../remove... functions in institution.js.
     A query string ?category=DEPARTMENT filters to just one chip list.
     """
+
     serializer_class = InstitutionListItemSerializer
     permission_classes = [IsInstitution]
 
@@ -183,16 +199,19 @@ class InstitutionDirectoryView(APIView):
     Powers institutionApp.renderDirectories() - the "Student Directory"
     and "Instructor Directory" roster cards.
     """
+
     permission_classes = [IsInstitution]
 
     def get(self, request):
         institution = request.user.institution_profile
         students = Student.objects.filter(institution=institution)
         instructors = Instructor.objects.filter(institution=institution)
-        return Response({
-            "students": StudentSerializer(students, many=True).data,
-            "instructors": InstructorSerializer(instructors, many=True).data,
-        })
+        return Response(
+            {
+                "students": StudentSerializer(students, many=True).data,
+                "instructors": InstructorSerializer(instructors, many=True).data,
+            }
+        )
 
 
 class InstitutionStatsView(APIView):
@@ -201,6 +220,7 @@ class InstitutionStatsView(APIView):
     Powers institutionApp.updateStats() (totalSessions, activeToday) and
     the counters shown next to each directory list.
     """
+
     permission_classes = [IsInstitution]
 
     def get(self, request):
@@ -210,23 +230,31 @@ class InstitutionStatsView(APIView):
         total_departments = InstitutionListItem.objects.filter(
             institution=institution, category="DEPARTMENT"
         ).count()
-        total_sessions = Session.objects.filter(instructor__institution=institution).count()
-        active_today = Progress.objects.filter(
-            student__institution=institution, subtopic__session__date=date.today()
-        ).values("student").distinct().count()
+        total_sessions = Session.objects.filter(
+            instructor__institution=institution
+        ).count()
+        active_today = (
+            Progress.objects.filter(
+                student__institution=institution, subtopic__session__date=date.today()
+            )
+            .values("student")
+            .distinct()
+            .count()
+        )
 
-        return Response({
-            "total_students": total_students,
-            "total_instructors": total_instructors,
-            "total_departments": total_departments,
-            "total_sessions": total_sessions,
-            "active_today": active_today,
-        })
+        return Response(
+            {
+                "total_students": total_students,
+                "total_instructors": total_instructors,
+                "total_departments": total_departments,
+                "total_sessions": total_sessions,
+                "active_today": active_today,
+            }
+        )
 
 
-# ===========================================================================
 # GENERAL ADMIN  (oversees every institution)
-# ===========================================================================
+
 
 class InstitutionAdminViewSet(viewsets.ReadOnlyModelViewSet):
     """
@@ -234,6 +262,7 @@ class InstitutionAdminViewSet(viewsets.ReadOnlyModelViewSet):
     /api/admin/institutions/<id>/verify/      - approve one (custom action below)
     Only the platform-wide General Admin account can reach this.
     """
+
     queryset = Institution.objects.all()
     serializer_class = InstitutionSerializer
     permission_classes = [IsGeneralAdmin]
@@ -246,11 +275,10 @@ class InstitutionAdminViewSet(viewsets.ReadOnlyModelViewSet):
         return Response(InstitutionSerializer(institution).data)
 
 
-# ===========================================================================
 # INSTRUCTOR DASHBOARD  (instructor.js, instructor-session.html,
 # instructor-student.html, instructor-chat.html, instructor-analysis.html,
 # resources-library.html)
-# ===========================================================================
+
 
 class InstructorSessionViewSet(viewsets.ModelViewSet):
     """
@@ -259,6 +287,7 @@ class InstructorSessionViewSet(viewsets.ModelViewSet):
     Powers instructorApp.publishSession()/renderPastSessions() and, on the
     student side, the read-only list every student sees.
     """
+
     serializer_class = SessionSerializer
     permission_classes = [IsInstructor]
 
@@ -272,6 +301,7 @@ class InstructorSessionViewSet(viewsets.ModelViewSet):
 
 class InstructorStudentRosterView(APIView):
     """GET /api/instructor/students/  - powers instructorApp.renderStudents()."""
+
     permission_classes = [IsInstructor]
 
     def get(self, request):
@@ -282,6 +312,7 @@ class InstructorStudentRosterView(APIView):
 
 class InstructorStatsView(APIView):
     """GET /api/instructor/stats/ - powers the 3 stat-cards on instructor-dashboard.html."""
+
     permission_classes = [IsInstructor]
 
     def get(self, request):
@@ -299,13 +330,17 @@ class InstructorStatsView(APIView):
             subtopic_count = session.subtopics.count()
             total_possible += subtopic_count * total_students
             total_rated += Progress.objects.filter(subtopic__session=session).count()
-        avg_engagement = round((total_rated / total_possible) * 100) if total_possible else 0
+        avg_engagement = (
+            round((total_rated / total_possible) * 100) if total_possible else 0
+        )
 
-        return Response({
-            "total_students": total_students,
-            "total_sessions": total_sessions,
-            "avg_engagement": avg_engagement,
-        })
+        return Response(
+            {
+                "total_students": total_students,
+                "total_sessions": total_sessions,
+                "avg_engagement": avg_engagement,
+            }
+        )
 
 
 class InstructorAnalyticsView(APIView):
@@ -314,6 +349,7 @@ class InstructorAnalyticsView(APIView):
     Powers instructor-analysis.html's "Topic Performance" bars - the
     percentage of students who rated each subtopic "High Assurance".
     """
+
     permission_classes = [IsInstructor]
 
     def get(self, request):
@@ -329,16 +365,24 @@ class InstructorAnalyticsView(APIView):
                 continue
             high = ratings.filter(rating="HIGH").count()
             percentage = round((high / total) * 100)
-            breakdown.append({"topic": subtopic.name, "mastered_percentage": percentage})
+            breakdown.append(
+                {"topic": subtopic.name, "mastered_percentage": percentage}
+            )
             all_percentages.append(percentage)
 
-        class_average = round(sum(all_percentages) / len(all_percentages)) if all_percentages else 0
+        class_average = (
+            round(sum(all_percentages) / len(all_percentages)) if all_percentages else 0
+        )
 
-        return Response({
-            "class_average": class_average,
-            "active_students": Student.objects.filter(instructor=instructor).count(),
-            "topic_breakdown": breakdown,
-        })
+        return Response(
+            {
+                "class_average": class_average,
+                "active_students": Student.objects.filter(
+                    instructor=instructor
+                ).count(),
+                "topic_breakdown": breakdown,
+            }
+        )
 
 
 class ChatMessageViewSet(viewsets.ModelViewSet):
@@ -347,6 +391,7 @@ class ChatMessageViewSet(viewsets.ModelViewSet):
     Powers instructor-chat.html. One chat room per instructor; both the
     instructor and their own students may read and post in it.
     """
+
     serializer_class = ChatMessageSerializer
     permission_classes = [permissions.IsAuthenticated]
 
@@ -362,7 +407,11 @@ class ChatMessageViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         user = self.request.user
-        instructor = user.instructor_profile if user.role == "INSTRUCTOR" else user.student_profile.instructor
+        instructor = (
+            user.instructor_profile
+            if user.role == "INSTRUCTOR"
+            else user.student_profile.instructor
+        )
         serializer.save(sender=user, instructor=instructor)
 
 
@@ -372,6 +421,7 @@ class ResourceViewSet(viewsets.ModelViewSet):
     Powers resources-library.html. Instructors upload/manage resources;
     their students may only view them.
     """
+
     serializer_class = ResourceSerializer
     permission_classes = [permissions.IsAuthenticated]
 
@@ -392,9 +442,8 @@ class ResourceViewSet(viewsets.ModelViewSet):
         serializer.save(instructor=self.request.user.instructor_profile)
 
 
-# ===========================================================================
 # STUDENT DASHBOARD  (student.js)
-# ===========================================================================
+
 
 class StudentSessionListView(APIView):
     """
@@ -402,6 +451,7 @@ class StudentSessionListView(APIView):
     Powers studentApp.renderSessions() - every PUBLISHED session that
     belongs to the student's own instructor, newest first.
     """
+
     permission_classes = [IsStudent]
 
     def get(self, request):
@@ -418,6 +468,7 @@ class ProgressViewSet(viewsets.ModelViewSet):
     that subtopic (this "create OR update" behaviour is called an
     "upsert" - see perform_create below).
     """
+
     serializer_class = ProgressSerializer
     permission_classes = [IsStudent]
 
@@ -438,6 +489,7 @@ class ProgressViewSet(viewsets.ModelViewSet):
 
 class StudentStatsView(APIView):
     """GET /api/student/stats/ - powers the stat-cards on the student dashboard."""
+
     permission_classes = [IsStudent]
 
     def get(self, request):
@@ -450,14 +502,16 @@ class StudentStatsView(APIView):
         total_score = sum(score_map[r.rating] for r in ratings)
         count = ratings.count()
 
-        return Response({
-            "total_sessions": Session.objects.filter(
-                instructor=student.instructor, is_published=True
-            ).count(),
-            "average_score": round(total_score / count) if count else 0,
-            "strength_count": ratings.filter(rating="HIGH").count(),
-            "weakness_count": ratings.filter(rating="WEAK").count(),
-        })
+        return Response(
+            {
+                "total_sessions": Session.objects.filter(
+                    instructor=student.instructor, is_published=True
+                ).count(),
+                "average_score": round(total_score / count) if count else 0,
+                "strength_count": ratings.filter(rating="HIGH").count(),
+                "weakness_count": ratings.filter(rating="WEAK").count(),
+            }
+        )
 
 
 class StudentHistoryView(APIView):
@@ -466,21 +520,28 @@ class StudentHistoryView(APIView):
     Powers studentApp.renderHistory() - one row per session showing how
     many of that session's topics the student marked "High Assurance".
     """
+
     permission_classes = [IsStudent]
 
     def get(self, request):
         student = request.user.student_profile
-        sessions = Session.objects.filter(instructor=student.instructor, is_published=True)
+        sessions = Session.objects.filter(
+            instructor=student.instructor, is_published=True
+        )
 
         history = []
         for session in sessions:
             subtopic_ids = list(session.subtopics.values_list("id", flat=True))
-            student_ratings = Progress.objects.filter(student=student, subtopic_id__in=subtopic_ids)
+            student_ratings = Progress.objects.filter(
+                student=student, subtopic_id__in=subtopic_ids
+            )
             mastered = student_ratings.filter(rating="HIGH").count()
-            history.append({
-                "date": session.date,
-                "topics": [s.name for s in session.subtopics.all()],
-                "mastered": mastered,
-                "total": len(subtopic_ids),
-            })
+            history.append(
+                {
+                    "date": session.date,
+                    "topics": [s.name for s in session.subtopics.all()],
+                    "mastered": mastered,
+                    "total": len(subtopic_ids),
+                }
+            )
         return Response(history)

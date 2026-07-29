@@ -1,34 +1,5 @@
-// ============================================
-// GLOBAL APP UTILITIES  (talks to the Django backend)
-// ============================================
-//
-// CHANGE FROM THE ORIGINAL app.js:
-// The old version stored EVERYTHING (users, sessions, progress) inside
-// localStorage and never left the browser. This version keeps only the
-// LOGIN TOKENS and a small "who am I" snapshot in localStorage - all
-// real data (sessions, students, chat, scores...) now lives on the
-// Django server and is fetched with the API helper below.
-
-// ---- 1. Where is the backend running? -------------------------------
-// While you are developing on your own computer, Django's dev server
-// runs at this address. When you deploy the backend for real, change
-// ONLY this one line - nothing else in the whole frontend needs to change.
 const API_BASE_URL = "http://127.0.0.1:8000/api";
 
-// ============================================
-// STOP IF OPENED VIA file:// (double-clicked instead of served)
-// ============================================
-// This is, by far, the most common reason "nothing works": opening an
-// HTML file directly (double-click, or File -> Open in the browser)
-// loads it at an address starting with file:///... instead of
-// http://.... Browsers deliberately cripple file:// pages for
-// security - they cannot reliably talk to any server, no matter how
-// correctly the backend/CORS is configured. There is no code fix for
-// this; the page MUST be served over http://.
-//
-// Rather than let every button on the page silently fail one by one,
-// we detect this immediately and show one unmissable banner + stop
-// every form on the page from submitting the wrong way.
 if (window.location.protocol === "file:") {
     document.addEventListener("DOMContentLoaded", () => {
         const banner = document.createElement("div");
@@ -44,8 +15,6 @@ if (window.location.protocol === "file:") {
             "then open <code>http://127.0.0.1:5500</code>). See docs/USER_GUIDE.md.";
         document.body.prepend(banner);
 
-        // Stop every form from doing a native (broken) submit, so you
-        // get this message instead of a confusing browser-level error.
         document.querySelectorAll("form").forEach((form) => {
             form.addEventListener("submit", (e) => {
                 e.preventDefault();
@@ -56,7 +25,7 @@ if (window.location.protocol === "file:") {
 }
 
 const App = {
-    // ---- reading/writing the small "who am I" snapshot ----------------
+    // reading/writing the small "who am I" snapshot 
     getUser() {
         return JSON.parse(localStorage.getItem("current_user") || "null");
     },
@@ -65,7 +34,7 @@ const App = {
         localStorage.setItem("current_user", JSON.stringify(user));
     },
 
-    // ---- reading/writing the JWT login tokens --------------------------
+    //  reading/writing the JWT login tokens
     getAccessToken() {
         return localStorage.getItem("access_token");
     },
@@ -94,18 +63,7 @@ const App = {
         }
     },
 
-    // ---- THE CORE HELPER: every page calls this instead of fetch() ------
-    // Usage:  await App.api("/instructor/sessions/", { method: "GET" })
-    //         await App.api("/auth/register/", { method: "POST", body: {...} })
-    //
-    // What it does for you automatically:
-    //   1. Adds the API_BASE_URL prefix.
-    //   2. Turns a plain JS object "body" into a JSON string.
-    //   3. Attaches "Authorization: Bearer <token>" if the user is logged in.
-    //   4. If the access token expired (401), it tries ONE silent refresh
-    //      using the refresh token, then retries the request once.
-    //   5. Throws a normal JS Error with a readable message on failure,
-    //      so calling code can just wrap the call in try/catch.
+
     async api(path, { method = "GET", body = null, isFormData = false } = {}) {
         const headers = {};
         if (!isFormData) headers["Content-Type"] = "application/json";
@@ -113,10 +71,6 @@ const App = {
         const token = App.getAccessToken();
         if (token) headers["Authorization"] = `Bearer ${token}`;
 
-        // DIAGNOSTIC: every request this app makes is logged to the
-        // browser console (F12 -> Console tab). If something "doesn't
-        // work," this is the first place to look - it tells you the
-        // exact address that was called and exactly what came back.
         console.log(`[App.api] ${method} ${API_BASE_URL}${path}`, body || "");
 
         let response;
@@ -233,9 +187,7 @@ const App = {
     },
 };
 
-// ============================================
 // NAVIGATION FUNCTIONS  (unchanged from the original)
-// ============================================
 
 function toggleSidebar() {
     const sidebar = document.getElementById("sidebar");
@@ -265,17 +217,7 @@ function showSection(section) {
     });
 }
 
-// ============================================
-// NEVER FAIL SILENTLY
-// ============================================
-// Before this was added, a JavaScript error anywhere on the page (a
-// typo, a missing element, anything) would only show up in the
-// browser's DevTools console - invisible to anyone who doesn't have
-// that open, which looks exactly like "the button just doesn't do
-// anything." These two listeners catch EVERY uncaught error and
-// EVERY rejected promise (e.g. a failed `await App.api(...)` that
-// wasn't wrapped in try/catch) and show it as a toast, so a broken
-// button always tells you WHY it's broken.
+// Preventing failing silently which i encountered from the 404 eroor.
 window.addEventListener("error", (event) => {
     console.error("[Uncaught error]", event.error || event.message);
     if (typeof App !== "undefined") {
@@ -291,9 +233,7 @@ window.addEventListener("unhandledrejection", (event) => {
     }
 });
 
-// ============================================
 // INITIALIZE ON PAGE LOAD
-// ============================================
 
 document.addEventListener("DOMContentLoaded", () => {
     const user = App.getUser();

@@ -1,11 +1,3 @@
-// Student Dashboard Logic
-//
-// CHANGE FROM THE ORIGINAL: sessions and self-ratings used to live in
-// localStorage's "sessionManager" object. They now come from the
-// Django backend - see tracker/models.py (Session, Subtopic, Progress)
-// and tracker/views.py (StudentSessionListView, ProgressViewSet,
-// StudentStatsView, StudentHistoryView).
-
 const RATING_VALUE_TO_BACKEND = { high: 'HIGH', moderate: 'MODERATE', weak: 'WEAK' };
 const RATING_BACKEND_TO_VALUE = { HIGH: 'high', MODERATE: 'moderate', WEAK: 'weak' };
 

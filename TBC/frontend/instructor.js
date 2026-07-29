@@ -1,11 +1,3 @@
-// Instructor Dashboard Logic
-//
-// CHANGE FROM THE ORIGINAL: sessions, subtopics, and the student roster
-// used to live in localStorage's "sessionManager" object and a
-// hard-coded sample array. They now come from the Django backend -
-// see tracker/models.py (Session, Subtopic) and tracker/views.py
-// (InstructorSessionViewSet, InstructorStudentRosterView, InstructorStatsView).
-
 const instructorApp = {
     currentSubtopics: [],   // subtopics typed in but NOT yet published
     pastSessions: [],       // sessions already published, loaded from the API
@@ -37,8 +29,8 @@ const instructorApp = {
         this.renderSubtopics();
     },
 
-    // ---- building up a NEW session's subtopic list (kept in the browser
-    //      only until "Publish Session" is clicked) --------------------------
+    //  building up a NEW session's subtopic list (kept in the browser
+    //      only until "Publish Session" is cli--
 
     addSubtopic() {
         const name = document.getElementById('subtopicName').value.trim();
@@ -119,7 +111,8 @@ const instructorApp = {
         }
     },
 
-    // ---- past (already published) sessions ---------------------------------
+    //  past (already published) sessions 
+    
 
     async loadPastSessions() {
         // GET /api/instructor/sessions/  -> plain array of past sessions
@@ -150,7 +143,7 @@ const instructorApp = {
         App.showToast(`📊 ${App.formatDate(session.date)}: ${session.subtopics.map(t => t.name).join(', ')}`);
     },
 
-    // ---- student roster -----------------------------------------------------
+    //  student roster
 
     async loadStudents() {
         // GET /api/instructor/students/
@@ -177,7 +170,7 @@ const instructorApp = {
         if (totalEl) totalEl.textContent = students.length;
     },
 
-    // ---- "Recent Student Activity" card on instructor-dashboard.html --------
+    //  "Recent Student Activity" card on instructor-dashboard.html 
 
     renderRecentActivity() {
         const container = document.getElementById('recentActivity');
@@ -197,7 +190,8 @@ const instructorApp = {
         `;
     },
 
-    // ---- top-of-page stat cards ----------------------------------------------
+    //  top-of-page stat cards 
+
 
     async loadStats() {
         // GET /api/instructor/stats/ -> { total_students, total_sessions, avg_engagement }

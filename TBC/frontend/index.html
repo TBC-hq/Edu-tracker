@@ -8,9 +8,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        /* ========================================== */
-        /* LANDING PAGE - REDUCED GRADIENTS           */
-        /* ========================================== */
+        
+        /* LANDING PAGE - REDUCED GRADIENTS */
+        
         :root{
             --violet:#a556f0;
             --indigo:#4922e5;
@@ -368,9 +368,9 @@
         }
         .cta-banner .fine-print{color:var(--violet);}
 
-        /* ========================================== */
+        
         /* CONTACT US SECTION                         */
-        /* ========================================== */
+        
         .contact-section {
             padding: 80px 0 60px;
         }
@@ -431,9 +431,9 @@
         .contact-card.instagram i { color: #E4405F; }
         .contact-card.linkedin i { color: #0A66C2; }
 
-        /* ========================================== */
+        
         /* CONTACT FORM SECTION                       */
-        /* ========================================== */
+        
         .contact-form-section {
             padding: 60px 0;
         }
@@ -529,9 +529,9 @@
             background: var(--indigo);
         }
 
-        /* ========================================== */
+        
         /* HELP CENTER / FAQ SECTION                   */
-        /* ========================================== */
+        
         .help-section {
             padding: 80px 0;
         }
@@ -576,9 +576,9 @@
             line-height: 1.6;
         }
 
-        /* ========================================== */
+        
         /* FLOATING CHATBOT WIDGET                    */
-        /* ========================================== */
+        
         .chatbot-widget {
             position: fixed;
             bottom: 30px;
@@ -782,9 +782,9 @@
             }
         }
 
-        /* ========================================== */
+        
         /* FOOTER                                     */
-        /* ========================================== */
+        
         footer{border-top:1px solid var(--border);padding:70px 0 36px;}
         .footer-grid{
             display:grid;
@@ -817,9 +817,9 @@
             letter-spacing:0.5px;flex-wrap:wrap;gap:10px;
         }
 
-        /* ========================================== */
+        
         /* RESPONSIVE                                 */
-        /* ========================================== */
+        
         @media (max-width:960px){
             .hero-grid{grid-template-columns:1fr;}
             .role-grid{grid-template-columns:1fr;}
@@ -847,9 +847,7 @@
 </head>
 <body>
 
-<!-- ========================================== -->
 <!-- NAVIGATION                                 -->
-<!-- ========================================== -->
 <nav>
     <div class="wrap">
         <button class="menu-btn" id="openMenu">
@@ -885,9 +883,7 @@
     <a href="sign-up.html"><button class="get-started-btn">Get started</button></a>
 </aside>
 
-<!-- ========================================== -->
 <!-- HERO SECTION                               -->
-<!-- ========================================== -->
 <header class="hero" id="top">
     <div class="wrap hero-grid">
         <div>
@@ -944,9 +940,7 @@
     </div>
 </header>
 
-<!-- ========================================== -->
 <!-- STATS BAR                                  -->
-<!-- ========================================== -->
 <div class="stats-bar">
     <div class="wrap">
         <span class="stat-item tag">✦ Tracked this term</span>
@@ -957,9 +951,7 @@
     </div>
 </div>
 
-<!-- ========================================== -->
 <!-- ROLES SECTION                              -->
-<!-- ========================================== -->
 <section class="section" id="roles">
     <div class="wrap">
         <div class="section-head-flex">
@@ -1008,9 +1000,7 @@
     </div>
 </section>
 
-<!-- ========================================== -->
 <!-- HOW IT WORKS SECTION                       -->
-<!-- ========================================== -->
 <section class="section" id="how">
     <div class="wrap">
         <div class="section-head-flex">
@@ -1070,9 +1060,7 @@
     </div>
 </section>
 
-<!-- ========================================== -->
 <!-- CONTACT US SECTION                         -->
-<!-- ========================================== -->
 <section class="contact-section" id="contact-section">
     <div class="wrap">
         <div class="section-head">
@@ -1113,9 +1101,7 @@
     </div>
 </section>
 
-<!-- ========================================== -->
 <!-- CONTACT FORM SECTION                       -->
-<!-- ========================================== -->
 <section class="contact-form-section">
     <div class="wrap">
         <div class="contact-form-wrapper">
@@ -1151,9 +1137,7 @@
     </div>
 </section>
 
-<!-- ========================================== -->
 <!-- HELP CENTER / FAQ SECTION                  -->
-<!-- ========================================== -->
 <section class="help-section" id="help-section">
     <div class="wrap">
         <div class="section-head">
@@ -1185,9 +1169,7 @@
     </div>
 </section>
 
-<!-- ========================================== -->
 <!-- CTA BANNER                                 -->
-<!-- ========================================== -->
 <section class="section" id="cta">
     <div class="wrap">
         <div class="cta-banner">
@@ -1200,9 +1182,7 @@
     </div>
 </section>
 
-<!-- ========================================== -->
 <!-- FOOTER                                     -->
-<!-- ========================================== -->
 <footer id="footer">
     <div class="wrap">
         <div class="footer-grid">
@@ -1244,9 +1224,7 @@
     </div>
 </footer>
 
-<!-- ========================================== -->
 <!-- FLOATING CHATBOT WIDGET                    -->
-<!-- ========================================== -->
 <div class="chatbot-widget">
     <div class="chat-bubble" id="chatBubble">
         <div class="chat-header">
@@ -1275,9 +1253,7 @@
     </button>
 </div>
 
-<!-- ========================================== -->
-<!-- SCRIPTS                                    -->
-<!-- ========================================== -->
+<!-- SCRIPTS -->
 <script>
     // Menu
     const openBtn = document.getElementById('openMenu');
@@ -1331,9 +1307,7 @@
         observer.observe(el);
     });
 
-    // ==========================================
     // CONTACT FORM HANDLER
-    // ==========================================
     function handleContactForm(e) {
         e.preventDefault();
         const name = document.getElementById('contactName').value.trim();
@@ -1363,9 +1337,7 @@
         }, 5000);
     }
 
-    // ==========================================
     // CHATBOT WIDGET
-    // ==========================================
     let isChatOpen = false;
 
     function toggleChat() {

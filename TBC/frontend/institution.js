@@ -1,14 +1,3 @@
-// Institution Dashboard Logic
-//
-// CHANGE FROM THE ORIGINAL: every list here (departments, courses,
-// levels, types) used to be a plain JavaScript array that reset the
-// moment you refreshed the page. Now each one is loaded from, and
-// saved to, the Django backend, so it is there next time you log in.
-//
-// All 4 lists share ONE backend model (InstitutionListItem) that is
-// told apart by a "category" field ("DEPARTMENT", "COURSE", "LEVEL",
-// "TYPE") - see tracker/models.py for why that design was chosen.
-
 const institutionApp = {
     // These start empty and get FILLED from the API in init() below -
     // they are no longer hard-coded starting values.
@@ -43,7 +32,7 @@ const institutionApp = {
         }
     },
 
-    // ---- generic helpers used by all 4 chip lists ------------------------
+    // generic helpers used by all 4 chip lists
 
     async loadListItems(category, arrayName) {
         // GET /api/institution/list-items/?category=DEPARTMENT
@@ -109,13 +98,13 @@ const institutionApp = {
         }
     },
 
-    // ---- the 4 public functions the HTML buttons call ---------------------
+    // the 4 public functions the HTML buttons call 
     addDepartment() { this.addListItem('DEPARTMENT', 'departments', 'deptInput'); },
     addCourse() { this.addListItem('COURSE', 'courses', 'courseInput'); },
     addLevel() { this.addListItem('LEVEL', 'levels', 'levelInput'); },
     addType() { this.addListItem('TYPE', 'types', 'typeInput'); },
 
-    // ---- student / instructor directories ----------------------------------
+    // student / instructor directories
 
     async loadDirectories() {
         // GET /api/institution/directory/ -> { students: [...], instructors: [...] }
@@ -152,7 +141,7 @@ const institutionApp = {
         }
     },
 
-    // ---- top-of-page stat cards ---------------------------------------------
+    // top-of-page stat cards 
 
     async loadStats() {
         // GET /api/institution/stats/
