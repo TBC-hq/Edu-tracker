@@ -58,10 +58,10 @@ edu-tracker/
 
 ## Some things to be noted!
 - If you want to know the whole set up from the reason and to how it work, kindly chech the folder called  `readme files`   
-- ENGINEERING.md is for the maintence of the project incase the project is in a working environment or deployed into the world. It is mandated the personel or engineer in charge of maintaining this project go through the readme files so as to prevent future unwanted errors.  
-- CHANGLOG.md talks about error fixed. This was done when i was running this project in my local host and encountered some 404 errors, url call errors, backend-frontend-linking errors, debug=False errors and some other errors. You can read them out incase you want to learn more from my own errors.  
-- USER_GUIDE.md gives you the 6 stpes to run this project on your local host, not only that, but also on how to deploy it into the world. Kidly follow those steps if you are clloning the project into your computer or working environments  
-- SIMPLE_GUIDE.md talks about the project, what it does, reason some codes and files were added and how it work generally  
+- `ENGINEERING.md` is for the maintence of the project incase the project is in a working environment or deployed into the world. It is mandated the personel or engineer in charge of maintaining this project go through the readme files so as to prevent future unwanted errors.  
+- `CHANGLOG.md` talks about error fixed. This was done when i was running this project in my local host and encountered some 404 errors, url call errors, backend-frontend-linking errors, debug=False errors and some other errors. You can read them out incase you want to learn more from my own errors.  
+- `USER_GUIDE.md` gives you the 6 stpes to run this project on your local host, not only that, but also on how to deploy it into the world. Kidly follow those steps if you are clloning the project into your computer or working environments  
+- `SIMPLE_GUIDE.md` talks about the project, what it does, reason some codes and files were added and how it work generally  
   
 ## Quick Start
 
