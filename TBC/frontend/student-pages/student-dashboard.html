@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduTrack Pro · Student Dashboard</title>
+    <!-- NOTE: same situation as institution-dashboard.html - this page
+         was never sent to me, only student.css and student.js. Built to
+         match the element IDs student.js already expects. Swap for your
+         real design if you have one, keeping the element IDs the same. -->
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../student.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="../app.js" defer></script>
+    <script src="../student.js" defer></script>
+</head>
+<body>
+    <div class="app-layout">
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-brand"><i class="fas fa-user-graduate"></i> <span>EduTrack</span></div>
+
+            <div class="nav-section">Main</div>
+            <a class="nav-item active" onclick="showSection('overview')"><i class="fas fa-home"></i> Overview</a>
+            <a class="nav-item" id="sessions-tab" onclick="showSection('sessions')"><i class="fas fa-calendar-alt"></i> Sessions</a>
+            <a class="nav-item" onclick="showSection('history')"><i class="fas fa-history"></i> History</a>
+
+            <div class="nav-section">Account</div>
+            <a class="nav-item" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </nav>
+
+        <div class="main-content" id="mainContent">
+            <div class="topbar">
+                <div class="topbar-left">
+                    <button class="hamburger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                    <span>Student Dashboard</span>
+                </div>
+                <div class="user-badge">
+                    <span class="status-dot"></span>
+                    <span id="userName">Student</span>
+                    <div class="user-avatar" id="userAvatar">S</div>
+                </div>
+            </div>
+
+            <!-- ================= OVERVIEW ================= -->
+            <div class="content-section active" id="section-overview">
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="number" id="totalSessions">0</div><div class="label">Sessions</div></div>
+                    <div class="stat-card"><div class="number" id="avgScore">0%</div><div class="label">Average Score</div></div>
+                    <div class="stat-card"><div class="number" id="strengthCount">0</div><div class="label">Strengths</div></div>
+                    <div class="stat-card"><div class="number" id="weaknessCount">0</div><div class="label">Needs Work</div></div>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-calendar-day"></i> Today's Session</h3>
+                    <div id="todaySession">
+                        <p style="color:var(--text-muted);">Loading...</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-chart-line"></i> Progress Summary</h3>
+                    <div id="progressSummary">
+                        <p style="color:var(--text-muted);">Loading...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= SESSIONS ================= -->
+            <div class="content-section" id="section-sessions">
+                <div class="card">
+                    <h3><i class="fas fa-calendar-alt"></i> Sessions</h3>
+                    <div class="session-timeline" id="sessionTimeline"></div>
+                    <div id="sessionContent"></div>
+                </div>
+            </div>
+
+            <!-- ================= HISTORY ================= -->
+            <div class="content-section" id="section-history">
+                <div class="card">
+                    <h3><i class="fas fa-history"></i> History</h3>
+                    <div id="historyList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

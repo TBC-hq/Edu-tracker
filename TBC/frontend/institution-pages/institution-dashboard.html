@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduTrack Pro · Institution Dashboard</title>
+    <!-- NOTE: this page was never sent to me - the ORIGINAL project
+         files only included institution.css and institution.js, never
+         the HTML page that goes with them. This file was built to match
+         the element IDs institution.js already expects (see that file's
+         comments) and the "sidebar + content-section tabs" shell that
+         style.css defines. If you have a real designed version of this
+         page, replace this file with it and keep the element IDs the same. -->
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../institution.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="../app.js" defer></script>
+    <script src="../institution.js" defer></script>
+</head>
+<body>
+    <div class="app-layout">
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-brand"><i class="fas fa-university"></i> <span>EduTrack</span></div>
+
+            <div class="nav-section">Main</div>
+            <a class="nav-item active" onclick="showSection('overview')"><i class="fas fa-home"></i> Overview</a>
+            <a class="nav-item" onclick="showSection('management')"><i class="fas fa-sliders-h"></i> Management</a>
+            <a class="nav-item" onclick="showSection('directories')"><i class="fas fa-address-book"></i> Directories</a>
+
+            <div class="nav-section">Account</div>
+            <a class="nav-item" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </nav>
+
+        <div class="main-content" id="mainContent">
+            <div class="topbar">
+                <div class="topbar-left">
+                    <button class="hamburger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                    <span>Institution Dashboard</span>
+                </div>
+                <div class="user-badge">
+                    <span class="status-dot"></span>
+                    <span id="userName">Admin</span>
+                    <div class="user-avatar" id="userAvatar">A</div>
+                </div>
+            </div>
+
+            <!-- ================= OVERVIEW ================= -->
+            <div class="content-section active" id="section-overview">
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="number" id="totalSessions">0</div><div class="label">Total Sessions</div></div>
+                    <div class="stat-card"><div class="number" id="activeToday">0</div><div class="label">Active Today</div></div>
+                    <div class="stat-card"><div class="number" id="totalStudents">0</div><div class="label">Students</div></div>
+                    <div class="stat-card"><div class="number" id="totalInstructors">0</div><div class="label">Instructors</div></div>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-layer-group"></i> Departments</h3>
+                    <div class="overview-grid">
+                        <div class="overview-item">
+                            <div class="overview-number" id="totalDepartments">0</div>
+                            <p class="overview-label">Total Departments</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= MANAGEMENT ================= -->
+            <div class="content-section" id="section-management">
+                <div class="mgmt-grid">
+                    <div class="mgmt-section">
+                        <h4><i class="fas fa-building"></i> Departments</h4>
+                        <div class="input-row">
+                            <input type="text" id="deptInput" placeholder="e.g. Computer Science">
+                            <button class="btn-primary" onclick="institutionApp.addDepartment()"><i class="fas fa-plus"></i> Add</button>
+                        </div>
+                        <div id="deptList"></div>
+                    </div>
+
+                    <div class="mgmt-section">
+                        <h4><i class="fas fa-book"></i> Courses</h4>
+                        <div class="input-row">
+                            <input type="text" id="courseInput" placeholder="e.g. Database Systems">
+                            <button class="btn-primary" onclick="institutionApp.addCourse()"><i class="fas fa-plus"></i> Add</button>
+                        </div>
+                        <div id="courseList"></div>
+                    </div>
+
+                    <div class="mgmt-section">
+                        <h4><i class="fas fa-layer-group"></i> Levels</h4>
+                        <div class="input-row">
+                            <input type="text" id="levelInput" placeholder="e.g. Year 1">
+                            <button class="btn-primary" onclick="institutionApp.addLevel()"><i class="fas fa-plus"></i> Add</button>
+                        </div>
+                        <div id="levelList"></div>
+                    </div>
+
+                    <div class="mgmt-section">
+                        <h4><i class="fas fa-tags"></i> Types</h4>
+                        <div class="input-row">
+                            <input type="text" id="typeInput" placeholder="e.g. Undergraduate">
+                            <button class="btn-primary" onclick="institutionApp.addType()"><i class="fas fa-plus"></i> Add</button>
+                        </div>
+                        <div id="typeList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= DIRECTORIES ================= -->
+            <div class="content-section" id="section-directories">
+                <div class="directories-grid">
+                    <div class="card">
+                        <h4 class="directory-title"><i class="fas fa-user-graduate"></i> Student Directory</h4>
+                        <div id="studentDirectory"></div>
+                    </div>
+                    <div class="card">
+                        <h4 class="directory-title"><i class="fas fa-chalkboard-teacher"></i> Instructor Directory</h4>
+                        <div id="instructorDirectory"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
